@@ -10,6 +10,8 @@ services:
     buildCommand: npm install
     startCommand: node server-demo.js
     envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
       - key: GIOI_HAN_DON
         value: "5"
       - key: TZ
