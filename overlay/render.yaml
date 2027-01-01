@@ -1,0 +1,16 @@
+# Triển khai miễn phí trên Render.com.
+# Đẩy thư mục này lên GitHub, rồi vào Render: New + > Blueprint > chọn repo.
+# Render tự đọc file này. Gói free "ngủ" khi vắng khách và xóa đĩa khi khởi động
+# lại — không sao, dữ liệu demo vốn reset mỗi ngày (SQLite trong thư mục tạm).
+services:
+  - type: web
+    name: lienthong-demo
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server-demo.js
+    envVars:
+      - key: GIOI_HAN_DON
+        value: "5"
+      - key: TZ
+        value: Asia/Ho_Chi_Minh

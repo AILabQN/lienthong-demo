@@ -1,0 +1,22 @@
+{
+  "name": "lienthong-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bản dùng thử Liên thông đơn thuốc - tái dùng code bản chính, CSDL SQLite (1 file), API giả lập, 5 đơn/ngày",
+  "type": "commonjs",
+  "main": "server-demo.js",
+  "scripts": {
+    "start": "node server-demo.js",
+    "test": "node --test test/",
+    "dong-bo": "node tao-ban-demo.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "node-forge": "^1.4.5"
+  }
+}

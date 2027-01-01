@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản quyền · Liên thông đơn thuốc</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b6e69;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#1c2733}
+main{background:#fff;border-radius:10px;padding:28px;width:min(520px,calc(100vw - 32px));box-sizing:border-box;box-shadow:0 8px 30px #0003}
+h1{font-size:22px;margin:0 0 12px}.bao{padding:12px 14px;border-radius:8px;background:#fdecea;color:#b42318;font-weight:600}.bao.ok{background:#e5f5ec;color:#18794e}.bao.sap{background:#fff4dc;color:#8a5a00}
+.lh{font-size:18px;margin:16px 0}.lh a{font-weight:700;color:#0b6e69}label{display:block;font-weight:600;margin:14px 0 4px}
+.ma{display:flex;gap:8px}.ma code{flex:1;background:#f4f6f8;border:1px solid #c9d2db;border-radius:6px;padding:8px 10px;font:700 15px Consolas,monospace;overflow-wrap:anywhere}
+button{background:#0b6e69;color:#fff;border:0;border-radius:6px;padding:9px 14px;font:inherit;cursor:pointer}input{width:100%;box-sizing:border-box}#kq{margin-top:10px;color:#b42318}.nho{color:#5f6f7f;font-size:14px}
+</style></head>
+<body><main>
+<h1>Liên thông đơn thuốc</h1>
+<div class="bao" id="bao" role="alert">Đang kiểm tra bản quyền…</div>
+<p class="nho" id="tt"></p>
+<p class="lh" id="lh"></p>
+<label>Mã máy (gửi mã này khi xin key)</label>
+<div class="ma"><code id="ma"></code><button type="button" id="chep">Chép</button></div>
+<label for="f">Tải file key mới (ban-quyen.key)</label>
+<input type="file" id="f" accept=".key,.txt">
+<div id="kq" aria-live="polite"></div>
+<p><a href="/" id="ve" hidden>← Vào phần mềm</a></p>
+</main>
+<script>
+const $ = (i) => document.getElementById(i);
+const vn = (s) => s.split('-').reverse().join('/');
+function ve(k) {
+  $('bao').className = 'bao' + (k.duoc_chay ? (k.thong_bao ? ' sap' : ' ok') : '');
+  $('bao').textContent = k.thong_bao || 'Bản quyền đang có hiệu lực';
+  $('tt').textContent = k.het_han ? `Cấp cho: ${k.khach_hang} · Hạn dùng: ${vn(k.het_han)}` : '';
+  $('lh').innerHTML = 'Liên hệ ' + (k.dien_thoai_goi || []).map((s) => `<a href="tel:${s}">${s}</a>`).join(' hoặc ') + ' để được cấp key mới.';
+  $('ma').textContent = k.ma_may || 'Không đọc được';
+  $('ve').hidden = !k.duoc_chay;
+}
+const nap = () => fetch('/api/ban-quyen').then((r) => r.json()).then(ve).catch(() => ($('bao').textContent = 'Không kết nối được máy chủ'));
+nap();
+$('chep').onclick = () => {
+  const s = getSelection(), r = document.createRange();
+  r.selectNodeContents($('ma')); s.removeAllRanges(); s.addRange(r);
+  document.execCommand('copy'); $('chep').textContent = 'Đã chép';
+};
+$('f').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('kq').textContent = '';
+  const r = await fetch('/api/ban-quyen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: f.size < 20000 ? await f.text() : '' }) });
+  const d = await r.json();
+  e.target.value = '';
+  if (!r.ok) return ($('kq').textContent = d.errors[0]);
+  ve(d);
+  if (location.pathname !== '/ban-quyen') location.reload();
+};
+</script></body></html>

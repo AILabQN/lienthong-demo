@@ -1,0 +1,57 @@
+/* Tờ đơn thuốc: dùng cho trang in và khung xem trước. */
+.to-don { font: 13px/1.4 "Times New Roman", Times, serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.a4 .to-don { font-size: 15px; }
+.to-don h1 { font-size: 1.5em; text-align: center; margin: 8px 0; }
+.to-don .hang { display: flex; justify-content: space-between; gap: 10px; }
+.to-don .o { display: inline-block; width: 1.1em; height: 1.1em; line-height: 1em; border: 1px solid #000; text-align: center; }
+.to-don table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.to-don th, .to-don td { border: 1px solid #000; padding: 3px 5px; vertical-align: top; text-align: left; }
+.to-don th, .to-don .g { text-align: center; }
+.to-don tr, .to-don li { break-inside: avoid; }
+.to-don .cd { font-style: italic; }
+.to-don .nho { font-size: .85em; }
+.to-don .pre { white-space: pre-line; }
+.to-don .cuoi { display: flex; justify-content: space-between; gap: 16px; break-inside: avoid; margin-top: 6px; }
+.to-don .cuoi > div:first-child { flex: 1; }
+.to-don .ky { text-align: center; width: 15.5em; }
+.to-don .cho { min-height: 52px; display: grid; place-items: center; }
+.to-don .chuky { max-width: 150px; max-height: 64px; }
+.to-don .kyso { border: 1px solid #18794e; color: #18794e; border-radius: 3px; padding: 3px 6px; margin: 2px 0 4px; font: .75em/1.35 Arial, sans-serif; text-align: left; overflow-wrap: anywhere; }
+.to-don .logo { object-fit: contain; }
+.to-don .dau-tt { display: flex; gap: 12px; align-items: flex-start; }
+.to-don .dau-tt .logo { width: 64px; max-height: 64px; }
+.to-don .ten-dv, .to-don h1.do { color: var(--chinh); }
+.to-don .chan { margin-top: 8px; }
+.to-don .dau-tt .chu { flex: 1; min-width: 0; }
+.to-don .o-mavach { float: right; margin: 0 0 2px 4mm; text-align: center; font: 700 10px/1.3 Arial, sans-serif; color: #000; }
+.to-don .mavach { display: block; fill: #000; }
+
+/* Mẫu phòng khám: chữ in sẵn theo màu của cơ sở, nội dung điền màu đen */
+.pk { color: var(--phu); font-family: Cambria, "Times New Roman", serif; }
+.pk .dau { display: flex; align-items: center; min-height: 70px; position: relative; }
+.pk .dau .logo { width: 84px; max-height: 84px; flex: none; }
+.pk .dau .ten { flex: 1; text-align: center; color: var(--chinh); font-weight: 700; }
+.pk .t1 { font: 700 1.12em/1.3 Arial, sans-serif; text-transform: uppercase; }
+.pk .t2 { font-size: 2em; line-height: 1.15; text-transform: uppercase; }
+.pk .t3 { font-size: 1.08em; }
+.pk .lienhe { font: .88em/1.45 Arial, sans-serif; border-bottom: 1.5px solid var(--phu); padding: 4px 0; margin-bottom: 6px; }
+.pk .lienhe::after { content: ""; display: block; clear: both; }
+.pk .bs { text-align: center; font-weight: 700; }
+.pk .bs b { font-size: 1.4em; }
+.pk .ck { font-size: 1.08em; }
+.pk h1 { color: var(--chinh); font-size: 1.6em; margin: 4px 0; }
+.pk h2 { color: var(--phu); font: 700 1.35em/1.3 Cambria, "Times New Roman", serif; text-align: center; margin: 8px 0 4px; }
+.pk .dong { display: flex; gap: 10px; margin: 2px 0; }
+.pk .o-dien { display: flex; flex: 1 1 auto; gap: 4px; align-items: baseline; min-width: 0; }
+.pk .o-dien > span:first-child { white-space: nowrap; }
+.pk .o-dien.dai { flex-grow: 6; }
+.pk .cham { flex: 1; border-bottom: 1px dotted var(--phu); color: #000; min-width: 2em; }
+.pk .ds { list-style: none; counter-reset: t; margin: 0; padding: 0; color: #000; }
+.pk .ds li { counter-increment: t; position: relative; padding-left: 1.7em; }
+.pk .ds li::before { content: counter(t) "."; position: absolute; left: 0; top: 2px; font-weight: 700; }
+.pk .ds li > div { border-bottom: 1px dotted var(--phu); padding-top: 2px; }
+.pk .ds .sl { white-space: nowrap; font-weight: 700; }
+.pk .pre { color: #000; }
+.pk .kyso { width: fit-content; max-width: 22em; margin-top: 8px; }
+.pk .tenky { font-size: 1.1em; }
+.pk .chan { border-top: 1px solid var(--phu); padding-top: 4px; }

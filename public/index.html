@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · Liên thông đơn thuốc</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+    <h1>Liên thông đơn thuốc quốc gia</h1>
+    <p class="lead">Đăng nhập bằng tài khoản liên thông do hệ thống Đơn thuốc quốc gia cấp</p>
+    <div class="card">
+      <div class="tabs">
+        <button class="active" data-tab="bs">Bác sĩ</button>
+        <button data-tab="cs">Quản trị cơ sở</button>
+      </div>
+      <div id="msg"></div>
+      <form data-panel="bs" id="fBs">
+        <div style="margin-bottom:12px"><label>Cơ sở khám chữa bệnh</label><select name="co_so_id" id="coSoList"></select></div>
+        <div style="margin-bottom:12px"><label>Mã liên thông bác sĩ</label><input name="ma_lien_thong" autocomplete="username" required></div>
+        <div style="margin-bottom:16px"><label>Mật khẩu</label><input name="password" type="password" autocomplete="current-password" required></div>
+        <button class="primary" style="width:100%;justify-content:center">Đăng nhập</button>
+      </form>
+      <form data-panel="cs" id="fCs" class="hidden">
+        <div style="margin-bottom:12px"><label>Mã liên thông cơ sở khám chữa bệnh</label><input name="ma_lien_thong" autocomplete="username" required></div>
+        <div style="margin-bottom:16px"><label>Mật khẩu</label><input name="password" type="password" autocomplete="current-password" required></div>
+        <button class="primary" style="width:100%;justify-content:center">Đăng nhập quản trị</button>
+      </form>
+    </div>
+    <p class="small" style="text-align:center;color:#cfe5e3">Ứng dụng không lưu mật khẩu. Phiên đăng nhập có hiệu lực theo token của hệ thống quốc gia (7 ngày).</p>
+  </div>
+</div>
+<script type="module">
+import { $, $$, api, esc, alertBox } from '/js/core.js';
+
+$$('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  $$('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  $$('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.tab));
+  $('#msg').innerHTML = '';
+}));
+if (new URLSearchParams(location.search).has('het_han')) $('#msg').innerHTML = alertBox('warn', 'Phiên làm việc đã hết hạn, vui lòng đăng nhập lại.');
+
+const me = await api('/api/auth/me');
+if (me) location.href = '/app';
+
+const ds = await api('/api/auth/co-so-list');
+$('#coSoList').innerHTML = ds.length
+  ? ds.map((c) => `<option value="${c.id}">${esc(c.ten || c.ma_lien_thong)} (${esc(c.ma_lien_thong)})</option>`).join('')
+  : '<option value="">— Chưa có cơ sở, quản trị cần đăng nhập trước —</option>';
+
+async function submit(form, url) {
+  const btn = $('button', form);
+  btn.disabled = true;
+  $('#msg').innerHTML = '';
+  try {
+    await api(url, { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+    location.href = '/app';
+  } catch (e) {
+    $('#msg').innerHTML = alertBox('error', 'Đăng nhập không thành công', e.errors || [e.message]);
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('#fBs').addEventListener('submit', (ev) => (ev.preventDefault(), submit(ev.target, '/api/auth/bac-si')));
+$('#fCs').addEventListener('submit', (ev) => (ev.preventDefault(), submit(ev.target, '/api/auth/co-so')));
+</script>
+</body>
+</html>
