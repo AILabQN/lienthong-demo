@@ -16,6 +16,10 @@ process.env.DATA_DIR = DATA;
 const PORT = 3219 + (process.pid % 40);
 process.env.PORT = String(PORT);
 process.env.GIOI_HAN_DON = '5';
+// Bật chế độ "gửi thật" nhưng trỏ Cổng về hệ thống GIẢ LẬP cục bộ để kiểm thử an toàn
+// (không gọi ra Cổng quốc gia thật). Đặt TRƯỚC khi nạp server/gui-that.
+process.env.CHO_GUI_THAT = '1';
+process.env.DTQG_API_URL = `http://127.0.0.1:${PORT}/mock`;
 
 const { app } = require('../server-demo');
 const db = require('../src/db');
@@ -232,4 +236,53 @@ test('B10. demo ký số + gửi: tự nhập tên người ký, đơn được 
   assert.equal(ct.body.don.trang_thai, 'DA_GUI');
   assert.ok(ct.body.don.ky_so_luc, 'đơn phải được đánh dấu đã ký số');
   assert.equal(ct.body.don.bac_si.ho_ten, 'BS. Nguyễn Văn Ký', 'tên người ký vừa nhập hiển thị trên đơn');
+});
+
+// ───────── (C) CHẾ ĐỘ GỬI THẬT CÓ NHẬP TAY (trỏ vào Cổng giả lập để test) ─────────
+test('C1. /api/demo/cau-hinh báo đã bật gửi thật', async () => {
+  const kh = trinhDuyet();
+  const c = await kh('/api/demo/cau-hinh');
+  assert.equal(c.status, 200);
+  assert.equal(c.body.guiThat, true);
+});
+
+test('C2. gửi thật: thiếu tài khoản -> báo lỗi 400, không gửi', async () => {
+  const kh = trinhDuyet();
+  await kh('/api/auth/me');
+  const tao = await kh('/api/don-thuoc', { method: 'POST', body: DON_MAU('BN Thiếu TK') });
+  const g = await kh('/api/demo/gui-that/' + tao.body.don.id, { method: 'POST', body: { co_so_ma: '', co_so_mk: '' } });
+  assert.equal(g.status, 400);
+  assert.match(g.body.errors[0], /nhập/i);
+});
+
+test('C3. gửi thật (không ký): đăng nhập + gửi qua Cổng, đơn -> DA_GUI, KHÔNG lưu tài khoản', async () => {
+  const kh = trinhDuyet();
+  await kh('/api/auth/me');
+  const tao = await kh('/api/don-thuoc', { method: 'POST', body: DON_MAU('BN Gửi Thật') });
+  const id = tao.body.don.id;
+  const MK = 'SENTINEL-MK-777'; // mật khẩu dấu hiệu: không được xuất hiện ở bất kỳ đâu sau khi gửi
+  const g = await kh('/api/demo/gui-that/' + id, {
+    method: 'POST',
+    body: { co_so_ma: 'DEMO01', co_so_mk: MK, bac_si_ma: 'BSREAL01', bac_si_mk: MK, ky_kieu: 'KHONG' },
+  });
+  assert.ok(g.body.ok, JSON.stringify(g.body));
+  const ct = await kh('/api/don-thuoc/' + id);
+  assert.equal(ct.body.don.trang_thai, 'DA_GUI');
+  // Không lưu mật khẩu/tài khoản vừa nhập vào bất kỳ bảng nào; cũng không ghi payload đã gửi.
+  const log = await db.all(`SELECT request_body FROM api_log WHERE request_body LIKE '%${MK}%'`).catch(() => []);
+  assert.equal(log.length, 0, 'không được ghi mật khẩu vào api_log');
+  const don = await db.one('SELECT payload_gui FROM don_thuoc WHERE id = ?', id);
+  assert.equal(don.payload_gui, null, 'chế độ gửi thật không lưu payload/chữ ký vào CSDL');
+});
+
+test('C4. gửi thật: sai mật khẩu cơ sở -> 422 báo lỗi từ Cổng', async () => {
+  const kh = trinhDuyet();
+  await kh('/api/auth/me');
+  const tao = await kh('/api/don-thuoc', { method: 'POST', body: DON_MAU('BN Sai MK') });
+  const g = await kh('/api/demo/gui-that/' + tao.body.don.id, {
+    method: 'POST',
+    body: { co_so_ma: 'DEMO01', co_so_mk: 'sai', bac_si_ma: 'BSREAL01', ky_kieu: 'KHONG' },
+  });
+  assert.equal(g.status, 422);
+  assert.match(g.body.errors[0], /cơ sở/i);
 });

@@ -21,6 +21,18 @@ KHÔNG lưu thông tin**; sau đó ký (giả lập) và gửi (giả lập). Th
 in lên đơn mẫu và tự xóa mỗi ngày. Việc này do `public/js/demo-ky.js` + endpoint
 `/api/demo/ky-gui/:id` đảm nhiệm (chỉ có ở bản demo).
 
+### (Nâng cao) Chế độ "GỬI THẬT có nhập tay"
+Mặc định **TẮT**. Khi đặt biến môi trường `CHO_GUI_THAT=1` (chỉ nên làm trên host do
+**bạn** kiểm soát, **không** phải bản demo công khai cho khách lạ), mỗi lần bấm "Gửi"
+hộp nhập sẽ yêu cầu **cơ sở + tài khoản + chữ ký THẬT** (dán chuỗi chữ ký, hoặc tải
+file chứng thư `.p12/.pfx` để ký ngay tại máy chủ). Hệ thống đăng nhập và gửi thẳng
+Cổng quốc gia, rồi **hủy ngay** các thông tin đó — **không lưu** mật khẩu/chữ ký/tài
+khoản vào CSDL hay log. Do `src/gui-that.js` + endpoint `/api/demo/gui-that/:id` đảm
+nhiệm. Cần đặt thêm `DTQG_API_URL` nếu Cổng dùng địa chỉ khác mặc định.
+
+> ⚠️ Gửi thật tạo **hồ sơ pháp lý thật** và truyền dữ liệu bệnh nhân/bí mật qua máy
+> chủ. Chỉ bật khi bạn hiểu rõ trách nhiệm và đang chạy trên hạ tầng an toàn của mình.
+
 ## Chạy tại máy
 ```bash
 npm install

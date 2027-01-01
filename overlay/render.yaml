@@ -16,3 +16,5 @@ services:
         value: "5"
       - key: TZ
         value: Asia/Ho_Chi_Minh
+      # Bản công khai này CỐ Ý để giả lập (an toàn cho khách lạ). KHÔNG bật gửi thật ở đây.
+      # Muốn gửi thật, hãy tự dựng một bản riêng trên host của bạn rồi đặt CHO_GUI_THAT=1.

@@ -148,6 +148,10 @@ app.use(autoLogin);
 app.use('/api', auth.napPhien);
 app.use('/api/don-thuoc', gioiHanTao);
 
+// DEMO: chế độ "gửi thật có nhập tay" (mặc định TẮT; bật bằng CHO_GUI_THAT=1).
+// Cung cấp GET /api/demo/cau-hinh và POST /api/demo/gui-that/:id. KHÔNG lưu tài khoản/chữ ký.
+app.use(require('./src/gui-that'));
+
 // DEMO: ký số + gửi, cho người dùng tự nhập tên người ký mỗi lần (KHÔNG lưu lâu dài).
 app.post('/api/demo/ky-gui/:id', async (req, res) => {
   if (!req.phien?.bac_si_id) return res.status(401).json({ errors: ['Chưa đăng nhập'] });
